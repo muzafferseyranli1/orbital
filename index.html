@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Orbital atölyesi</title>
+<meta name="claude:search" content="Türkçe, etkileşimli bir orbital dersi. Beş kısa bölümde elektron bulutu, s p d f şekilleri, 3p gibi adların okunuşu, n+l ile dolma sırası ve elektron dizilişi diyagramlarla anlatılır; ardından karışık sorularla pekiştirilir. Renkli afiş görünümlü, telefonda çalışan bir kimya çalışma sayfası ve alıştırma oyunu.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ff7d5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#171214);--ink:light-dark(#1c1517,#f6eff0);--mute:light-dark(#5f5558,#b9adb0);
+  --soft:light-dark(#f3f0f2,#251d20);--line:light-dark(#d8d1d4,#43383c);--deep:light-dark(#2a1f23,#0d090b);
+  --s:light-dark(#ff7d5c,#8c2f18);--p:light-dark(#74b6ff,#1d4f93);--d:light-dark(#ffcb3d,#735300);--f:light-dark(#8fdcae,#1f6444);
+  --on:light-dark(#1c1517,#fff);--good:light-dark(#0a7a43,#58d694);--bad:light-dark(#c3202f,#ff8d92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,3.6vw,32px);line-height:1.15;font-weight:800;text-wrap:balance}
+p{max-width:62ch}
+sup{font-size:.62em;line-height:0;vertical-align:.62em}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.deep :focus-visible{outline-color:#fff}
+
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(16px,4vw);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:24px}
+header b{font-weight:800;font-size:18px;padding-top:8px}
+nav{display:flex;justify-content:space-between;flex:1 1 320px;max-width:560px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 5px;color:var(--mute);text-decoration:none;font-weight:500;font-size:15px;border-bottom:4px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--s);font-weight:700}
+
+.band{padding:clamp(24px,4vw,56px) max(16px,4vw)}
+.in{max-width:1160px;margin:0 auto;display:grid;gap:20px}
+.stage{background:var(--s);color:var(--on)}
+.stage.deep{background:var(--deep);color:#fff}
+.two{align-items:center}
+.trio{align-items:start}
+.col{display:grid;gap:16px;align-content:start}
+canvas{display:block;width:100%;height:clamp(264px,46vw,480px);touch-action:pan-y}
+canvas.turn{cursor:grab}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:48px;padding:10px 20px;border:2px solid currentColor;border-radius:12px;background:none;font-weight:700}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stage .btn.main{background:var(--on);color:light-dark(#fff,#1c1517);border-color:var(--on)}
+.deep .btn.main{background:#fff;color:#1c1517;border-color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.btn[aria-pressed=true]{background:var(--on);color:light-dark(#fff,#1c1517)}
+.say{min-height:3.1em;font-weight:500}
+.big{font-size:clamp(28px,5vw,40px);font-weight:800;line-height:1.1}
+.note{color:var(--mute);font-size:15px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pair figure{background:var(--soft);border-radius:16px;padding:16px;display:grid;gap:10px;align-content:start}
+.pair svg{width:100%;max-height:200px}
+figcaption b{display:block;font-size:18px}
+
+.t-s{background:var(--s);color:var(--on)}.t-p{background:var(--p);color:var(--on)}.t-d{background:var(--d);color:var(--on)}.t-f{background:var(--f);color:var(--on)}
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.types button{min-height:56px;border:3px solid transparent;border-radius:12px;font-size:24px;font-weight:800;background:color-mix(in srgb,var(--on) 12%,transparent)}
+.types button[aria-pressed=true]{border-color:var(--on);background:none}
+.ori button{min-width:44px;min-height:44px;padding:0 10px;border:2px solid transparent;border-radius:10px;background:color-mix(in srgb,var(--on) 12%,transparent);font-weight:700}
+.ori button[aria-pressed=true]{border-color:var(--on);background:none}
+.ori sub{font-size:.7em}
+
+/* kutular: her kutu bir orbital, her ok bir elektron */
+.sub{display:flex;align-items:center;gap:10px}
+.sub>b{width:2.2em;font-size:18px;font-weight:800}
+.bx{display:flex;gap:4px}
+.bx i{display:grid;place-items:center;width:38px;height:38px;border-radius:7px;padding:0}
+.bx button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:8px;padding:0}
+.bx.off{opacity:.3}
+.bx svg{height:62%;width:auto;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.bx i,.bx button{grid-auto-flow:column;justify-content:center;gap:2px}
+.cap{display:grid;gap:12px}
+.cap .sub{flex-wrap:wrap}
+.cap .sub span:last-child{font-weight:500}
+.cap .bx i{width:clamp(26px,8vw,40px);height:clamp(26px,8vw,40px)}
+
+.tower{display:grid;gap:6px}
+.fl{display:grid;grid-template-columns:3.4em 2.2fr 3fr 4fr 5fr;gap:6px;align-items:stretch}
+.fl>span{align-self:center;font-weight:700;font-size:15px}
+.fl button{border:3px solid transparent;border-radius:10px;min-height:62px;padding:5px;font-weight:800;font-size:18px;display:grid;gap:4px;justify-items:center;align-content:center}
+.fl button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--deep) inset}
+.fl button span{display:flex;gap:2px;justify-content:center;width:100%}
+.fl button i{flex:0 1 11px;height:11px;border-radius:3px;background:var(--on);opacity:.75}
+.name{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 18px}
+.name>b{font-size:clamp(84px,15vw,150px);font-weight:800;line-height:.95;letter-spacing:-.02em}
+.name div{display:grid;gap:8px}
+.name span{display:block;border-left:4px solid currentColor;padding-left:12px;line-height:1.3}
+.bars{display:grid;gap:8px}
+.bars div{display:grid;grid-template-columns:4.2em 1fr;gap:10px;align-items:center}
+.bars b{display:block;background:var(--p);color:var(--on);border-radius:0 8px 8px 0;padding:7px 10px;min-width:44px;font-weight:800}
+
+.ladder{display:grid;gap:5px;position:relative;padding-left:34px}
+.ladder::before{content:"";position:absolute;left:12px;top:8px;bottom:4px;width:4px;background:#fff;border-radius:2px}
+.ladder::after{content:"";position:absolute;left:4px;top:0;border:10px solid transparent;border-top:0;border-bottom:14px solid #fff}
+.ladder div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ladder button{height:36px;border:3px solid transparent;border-radius:9px;font-weight:800;font-size:18px;line-height:1}
+.ladder button[aria-pressed=true]{border-color:#fff}
+.ladder button[aria-pressed=false]{opacity:.62}
+.nl{display:grid;gap:10px}
+.nl>div{display:grid;grid-template-columns:2.4em 1fr auto;gap:10px;align-items:center}
+.nl>div>b{font-size:22px;font-weight:800}
+.nl span{display:flex;gap:3px}
+.nl i{flex:0 1 26px;height:26px;border-radius:5px}
+.nl i.l{background:none;box-shadow:inset 0 0 0 3px currentColor}
+.nl em{font-style:normal;font-weight:700;white-space:nowrap}
+.diag{width:100%;max-width:400px;margin:0 auto;display:block}
+.diag text{fill:var(--ink);font:700 14px Rubik,system-ui,sans-serif}
+.diag .bt text{fill:var(--on)}
+.diag line{stroke:var(--line);stroke-width:3}
+.diag line.on{stroke:var(--ink)}
+.diag .bt{opacity:.28}.diag .bt.on{opacity:1}
+.diag .cur rect{stroke:var(--ink);stroke-width:4}
+.strip{display:flex;flex-wrap:wrap;gap:6px}
+.strip span{padding:3px 9px;border-radius:8px;font-weight:700}
+.strip .off{background:var(--soft);color:var(--mute);font-weight:500}
+.rules{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.rules>div{background:var(--soft);border-radius:16px;padding:18px;display:grid;gap:8px;align-content:start}
+.rules h3{font-size:19px;line-height:1.25}
+
+input[type=range]{flex:1 1 160px;height:44px;accent-color:#fff;margin:0}
+.cfg{font-size:clamp(20px,3.6vw,26px);font-weight:700;line-height:1.5}
+.rows{display:grid;gap:6px}
+.next{background:var(--soft)}
+
+/* sorular */
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{flex:none;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:22px;background:none;font-weight:500}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.prog{display:flex;gap:5px}
+.prog i{flex:1;height:10px;border-radius:5px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
+.prog .g{background:var(--good);box-shadow:none}.prog .b{background:var(--bad);box-shadow:none}.prog .now{box-shadow:inset 0 0 0 2px var(--ink)}
+.quiz{max-width:720px;margin:0 auto;display:grid;gap:18px}
+.quiz canvas{height:270px;background:var(--soft);border-radius:16px;color:var(--ink)}
+.opts{display:grid;gap:10px}
+.opts.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts button{min-height:56px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--bg);text-align:left;font-weight:500;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.opts.g2 button{justify-content:center;font-weight:700;font-size:20px;text-align:center}
+.opts button:not(:disabled):hover{border-color:var(--ink)}
+.opts button:disabled{cursor:default;opacity:.55}
+.opts .ok:disabled{border-color:var(--good);opacity:1;box-shadow:inset 0 0 0 1px var(--good)}
+.opts .no:disabled{border-color:var(--bad);opacity:1;box-shadow:inset 0 0 0 1px var(--bad)}
+.opts small{font-size:14px;font-weight:700}
+.ok small{color:var(--good)}.no small{color:var(--bad)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:800;font-size:22px}
+.chain span{padding:8px 13px;border-radius:11px}
+.chain .q{border:3px dashed var(--mute);padding:5px 13px}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slots button{min-height:60px;border:0;border-radius:12px;font-weight:800;font-size:21px}
+.slots .e{background:none;border:3px dashed var(--line);color:var(--mute);font-weight:500;font-size:17px}
+.fb{border-radius:18px;padding:20px;display:grid;gap:14px;background:var(--soft)}
+.fb h3{font-size:22px;line-height:1.2}
+.fb.g h3{color:var(--good)}.fb.b h3{color:var(--bad)}
+.res{display:grid;gap:10px}
+.res div{display:grid;grid-template-columns:5.2em 1fr auto;gap:10px;align-items:center}
+.res u{display:block;height:16px;border-radius:8px;background:var(--soft);overflow:hidden;text-decoration:none}
+.res u i{display:block;height:100%;background:var(--good)}
+
+@media(min-width:820px){
+  .two{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px}
+  .trio{grid-template:"a c" auto "b c" 1fr/minmax(0,5fr) minmax(0,6fr);column-gap:48px}.trio>.a{grid-area:a}.trio>.b{grid-area:b}.trio>.c{grid-area:c;align-self:center}
+  .rules.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:819px){#elRows{gap:4px}#elRows i{height:29px}}
+@media(max-width:380px){nav a{font-size:14px;padding:0 3px}.bx i{width:34px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <b>Orbital atölyesi</b>
+  <nav aria-label="Bölümler">
+    <a href="#bulut">Bulut</a><a href="#sekil">Şekil</a><a href="#isim">İsim</a><a href="#sira">Sıra</a><a href="#dizilis">Diziliş</a><a href="#sorular">Sorular</a>
+  </nav>
+</header>
+
+<main>
+<!-- 1. BULUT -->
+<section data-v="bulut">
+  <div class="band stage"><div class="in trio">
+    <div class="col a">
+      <h1 tabindex="-1">Elektron nerede?</h1>
+      <p>Atomun ortasında çekirdek, çevresinde elektronlar var. Hayali bir kamerayla <b>tek bir elektronun</b> fotoğraflarını çek. Her nokta, onun bir fotoğraftaki yeri.</p>
+    </div>
+    <canvas class="c" id="cloud" role="img" aria-label="Ortada çekirdek, çevresinde merkeze yaklaştıkça sıklaşan noktalardan oluşan yuvarlak elektron bulutu"></canvas>
+    <div class="col b">
+      <div class="row">
+        <button class="btn main" id="shot1">1 fotoğraf çek</button>
+        <button class="btn" id="shot100">100 tane çek</button>
+        <button class="btn" id="shot0">Baştan başla</button>
+        <button class="btn" id="edge" aria-pressed="false">Sınırı çiz</button>
+      </div>
+      <p class="big"><span id="shotN">0</span> fotoğraf</p>
+      <p class="say" id="shotSay" aria-live="polite"></p>
+    </div>
+  </div></div>
+  <div class="band"><div class="in">
+    <h2>Orbital bir yol değil, bir bölgedir</h2>
+    <p>Elektronun az sonra tam nerede olacağını önceden söyleyemeyiz. Ama nerede bulunma ihtimalinin yüksek olduğunu biliriz. İşte bu bölgeye <b>orbital</b> denir.</p>
+    <div class="pair">
+      <figure>
+        <svg viewBox="0 0 200 150" role="img" aria-label="Gezegenin Güneş çevresinde izlediği belli yol">
+          <ellipse cx="100" cy="75" rx="80" ry="48" fill="none" stroke="currentColor" stroke-width="3"/>
+          <circle cx="100" cy="75" r="18" fill="var(--d)"/><circle cx="163" cy="45" r="9" fill="var(--p)"/>
+        </svg>
+        <figcaption><b>Yörünge</b>Belli bir çizgi. Gezegenin yarın nerede olacağını hesaplayabilirsin.</figcaption>
+      </figure>
+      <figure>
+        <svg id="mini" viewBox="0 0 200 150" role="img" aria-label="Çekirdeğin çevresinde nokta nokta elektron bulutu"></svg>
+        <figcaption><b>Orbital</b>Bulut gibi bir bölge. Elektron burada bir yerde, ama tam nerede belli değil.</figcaption>
+      </figure>
+    </div>
+    <p class="note">Çekirdek görünsün diye çok büyük çizildi. Gerçekte atomdan on binlerce kat küçüktür.</p>
+  </div></div>
+  <div class="band next"><div class="in"><h2>Bütün bulutlar yuvarlak mı?</h2><div class="row"><a class="btn main" href="#sekil">Şekillere geç</a></div></div></div>
+</section>
+
+<!-- 2. ŞEKİL -->
+<section data-v="sekil" hidden>
+  <div class="band stage" id="shStage"><div class="in trio">
+    <div class="col a">
+      <h1 tabindex="-1">Dört tür orbital var</h1>
+      <div class="types" id="shTypes" role="group" aria-label="Orbital türü"></div>
+    </div>
+    <canvas id="shape" class="turn c" role="img" aria-label="Seçilen orbitalin üç boyutlu nokta bulutu"></canvas>
+    <div class="col b">
+      <div class="row ori" id="shOri" role="group" aria-label="Orbitalin yönü"></div>
+      <p class="big" id="shHead"></p>
+      <p id="shText"></p>
+      <p style="font-size:15px">Parmağınla çevirip her yönden bak. Şekil belli olsun diye en seyrek noktalar çizilmedi.</p>
+    </div>
+  </div></div>
+  <div class="band"><div class="in two">
+    <div class="col">
+      <h2>Kutu sayısını bil, gerisi kolay</h2>
+      <p>Orbitalleri kutu olarak çizeriz. Her kutu <b>bir orbital</b>, her ok <b>bir elektron</b>. Bir kutuya en çok <b>2 elektron</b> sığar ve okları ters yönlüdür.</p>
+      <p>Kutu sayıları 1, 3, 5, 7 diye ikişer artar.</p>
+    </div>
+    <div class="cap" id="capRows"></div>
+  </div></div>
+  <div class="band next"><div class="in"><h2>Peki 3p ne demek?</h2><div class="row"><a class="btn main" href="#isim">İsimlere geç</a></div></div></div>
+</section>
+
+<!-- 3. İSİM -->
+<section data-v="isim" hidden>
+  <div class="band stage deep"><div class="in two">
+    <div class="col">
+      <h1 tabindex="-1">3p bir adres gibidir</h1>
+      <p>Atomu bir bina gibi düşün. Sayı <b>katı</b>, harf <b>odanın türünü</b> söyler. Bir odaya dokun, adresini oku.</p>
+      <div class="name" aria-live="polite"><b id="nmBig">3p</b><div id="nmTxt"></div></div>
+    </div>
+    <div class="tower" id="tower"></div>
+  </div></div>
+  <div class="band"><div class="in two">
+    <div class="col">
+      <h2>Kaçıncı kattaysan o kadar tür var</h2>
+      <p>1. katta yalnız s var. 2. katta s ve p, 3. katta s, p ve d, 4. katta dördü birden. Bu yüzden <b>1p, 2d ya da 3f diye bir orbital yoktur.</b></p>
+      <p>Katlara okulda <b>enerji düzeyi</b> denir ve <b>n</b> harfiyle gösterilir. 5., 6. ve 7. katlar da var.</p>
+    </div>
+    <div class="col">
+      <h3>Bir kata en çok kaç elektron sığar?</h3>
+      <div class="bars" id="floorBars"></div>
+    </div>
+  </div></div>
+  <div class="band" style="padding-top:0"><div class="in">
+    <h2>Üstteki küçük sayı elektronları sayar</h2>
+    <p><span class="cfg">3p<sup>4</sup></span> yazısı şunu der: 3. kattaki p orbitallerinde <b>4 elektron</b> var. “Üç p dört” diye okunur.</p>
+  </div></div>
+  <div class="band next"><div class="in"><h2>Elektronlar önce hangi odaya yerleşir?</h2><div class="row"><a class="btn main" href="#sira">Sıralamaya geç</a></div></div></div>
+</section>
+
+<!-- 4. SIRA -->
+<section data-v="sira" hidden>
+  <div class="band stage deep"><div class="in two">
+    <div class="col">
+      <h1 tabindex="-1">Önce en düşük enerji dolar</h1>
+      <p>Elektron, en az enerji isteyen boş yere yerleşir. Merdivenden iki basamağa dokun ve karşılaştır.</p>
+      <div id="cmp"></div>
+      <p class="say" id="cmpSay" aria-live="polite"></p>
+    </div>
+    <div class="ladder" id="ladder" role="group" aria-label="Enerji merdiveni, yukarı çıktıkça enerji artar"></div>
+  </div></div>
+  <div class="band"><div class="in">
+    <h2>Kısa yol: n + l topla</h2>
+    <p>Her harfin bir sayısı var, adı <b>l</b>: s = 0, p = 1, d = 2, f = 3. Kat numarasıyla topla.</p>
+    <div class="rules">
+      <div><h3>Toplamı küçük olan önce dolar</h3><p>4s: 4 + 0 = <b>4</b><br>3d: 3 + 2 = <b>5</b><br>4 daha küçük, önce 4s dolar. Kat numarası büyük olsa bile!</p></div>
+      <div><h3>Toplam eşitse katı küçük olan önce</h3><p>3p: 3 + 1 = <b>4</b><br>4s: 4 + 0 = <b>4</b><br>Eşit. 3. kat 4. kattan küçük, önce 3p dolar.</p></div>
+    </div>
+  </div></div>
+  <div class="band" style="padding-top:0"><div class="in trio">
+    <div class="col a">
+      <h2>Okları takip et</h2>
+      <p>Hesap yapmadan da bulabilirsin. Her oku sağ üstten sol alta doğru izle, bitince bir alttaki oka geç.</p>
+    </div>
+    <div class="c" id="diagBox"></div>
+    <div class="col b">
+      <p class="say" id="stepSay" aria-live="polite"></p>
+      <div class="row"><button class="btn main" id="stepN">Sıradaki</button><button class="btn" id="stepB">Geri</button><button class="btn" id="step0">Baştan</button></div>
+      <div class="strip" id="strip"></div>
+    </div>
+  </div></div>
+  <div class="band next"><div class="in"><h2>Artık bir atomu doldurabilirsin</h2><div class="row"><a class="btn main" href="#dizilis">Dizilişe geç</a></div></div></div>
+</section>
+
+<!-- 5. DİZİLİŞ -->
+<section data-v="dizilis" hidden>
+  <div class="band stage deep"><div class="in trio">
+    <div class="col a" style="gap:8px">
+      <h1 tabindex="-1">Kutuları doldur</h1>
+      <p class="big" id="elName" style="font-size:clamp(24px,4vw,34px)"></p>
+      <p class="cfg" id="elCfg"></p>
+    </div>
+    <div class="rows c" id="elRows"></div>
+    <div class="col b">
+      <div class="row"><button class="btn main" id="elP">Elektron ekle</button><button class="btn" id="elM">Çıkar</button>
+      <input type="range" id="elR" min="1" max="36" aria-label="Elektron sayısı"></div>
+      <p class="say" id="elSay" aria-live="polite"></p>
+    </div>
+  </div></div>
+  <div class="band"><div class="in">
+    <h2>Üç kural yeter</h2>
+    <div class="rules three">
+      <div><h3>Aşağıdan başla</h3><p>Enerjisi en düşük orbital dolmadan bir üsttekine geçme: 1s, 2s, 2p, 3s, 3p, 4s, 3d…</p></div>
+      <div><h3>Kutuya en çok iki</h3><div id="rPauli"></div><p>İki elektron aynı kutudaysa biri yukarı, biri aşağı ok olur.</p></div>
+      <div><h3>Önce birer birer</h3><div id="rHund"></div><p>Aynı türden boş kutu varken çift yapma. Otobüste herkesin önce boş ikili koltuğa oturması gibi.</p></div>
+    </div>
+    <p class="note">Krom ve bakır gibi birkaç element bu sıradan biraz sapar. Yukarıda 24 ve 29 elektrona gelince görebilirsin.</p>
+  </div></div>
+  <div class="band next"><div class="in"><h2>Hazırsan sıra sende</h2><div class="row"><a class="btn main" href="#sorular">Sorulara geç</a></div></div></div>
+</section>
+
+<!-- SORULAR -->
+<section data-v="sorular" hidden>
+  <div class="band"><div class="quiz">
+    <div class="pick" id="pick" role="group" aria-label="Soru konusu"></div>
+    <div id="qz" class="quiz" style="width:100%"></div>
+  </div></div>
+</section>
+</main>
+
+<script>
+{
+/* ---------- bilgi ---------- */
+const ORDER=['1s','2s','2p','3s','3p','4s','3d','4p','5s','4d','5p','6s','4f','5d','6p','7s','5f','6d','7p'];
+const TYPES=['s','p','d','f'],ORB=[1,3,5,7];
+const T={
+  s:{h:'s: küre',t:'Hangi yönden bakarsan bak aynı görünür. Yönü olmadığı için bir katta yalnız 1 tane s orbitali olur.'},
+  p:{h:'p: halter',t:'İki yanda iki balon, ortada boşluk. Üç farklı yöne uzanabilir, bu yüzden bir katta 3 tane olur.'},
+  d:{h:'d: yonca',t:'Çoğu dört yapraklı yoncaya benzer. Biri farklıdır: halterin beline simit takılmış gibi. Bir katta 5 tane olur.'},
+  f:{h:'f: çok yapraklı',t:'En karmaşık şekiller. Ezberlemene gerek yok, bir katta 7 tane olduğunu bilmen yeter.'}};
+const SHAPES={
+  s:[['s',()=>1]],
+  p:[['p<sub>z</sub>',(x,y,z)=>z],['p<sub>x</sub>',x=>x],['p<sub>y</sub>',(x,y)=>y]],
+  d:[['d<sub>xz</sub>',(x,y,z)=>x*z],['d<sub>yz</sub>',(x,y,z)=>y*z],['d<sub>xy</sub>',(x,y)=>x*y],['d<sub>x²−y²</sub>',(x,y)=>(x*x-y*y)/2],['d<sub>z²</sub>',(x,y,z)=>(3*z*z-1)/2]],
+  f:[['1',(x,y,z)=>x*(x*x-3*y*y)],['2',(x,y,z)=>y*(3*x*x-y*y)],['3',(x,y,z)=>x*y*z],['4',(x,y,z)=>z*(x*x-y*y)],['5',(x,y,z)=>x*(5*z*z-1)],['6',(x,y,z)=>y*(5*z*z-1)],['7',(x,y,z)=>z*(5*z*z-3)]]};
+const EL='Hidrojen,Helyum,Lityum,Berilyum,Bor,Karbon,Azot,Oksijen,Flor,Neon,Sodyum,Magnezyum,Alüminyum,Silisyum,Fosfor,Kükürt,Klor,Argon,Potasyum,Kalsiyum,Skandiyum,Titanyum,Vanadyum,Krom,Mangan,Demir,Kobalt,Nikel,Bakır,Çinko,Galyum,Germanyum,Arsenik,Selenyum,Brom,Kripton'.split(',');
+const TOPIC=[['bulut','Bulut'],['sekil','Şekil'],['isim','İsim'],['sira','Sıra'],['dizilis','Diziliş']];
+
+const $=i=>document.getElementById(i);
+const rank=o=>ORDER.indexOf(o),nOf=o=>+o[0],lOf=o=>TYPES.indexOf(o[1]),nl=o=>nOf(o)+lOf(o);
+const orbs=o=>ORB[lOf(o)],capOf=o=>orbs(o)*2;
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const less=(a,b)=>rank(a)-rank(b);
+
+// Z elektronlu atomun dizilişi (1–36). Krom ve bakır kuraldan sapar.
+function config(z){
+  if(z===24||z===29)return[...config(18),['4s',1],['3d',z-19]];
+  const out=[];let left=z;
+  for(const o of ORDER){if(!left)break;const e=Math.min(left,capOf(o));out.push([o,e]);left-=e}
+  return out;
+}
+// Hund: önce her kutuya bir, sonra ikinciler.
+const fill=(o,e)=>Array.from({length:orbs(o)},(_,i)=>(e>i)+(e>i+orbs(o)));
+const cfgHtml=c=>c.map(([o,e])=>`${o}<sup>${e}</sup>`).join(' ');
+const UP='<svg viewBox="0 0 12 24" aria-label="yukarı ok"><path d="M6 22V3M1.5 8 6 3l4.5 5"/></svg>',DN='<svg viewBox="0 0 12 24" aria-label="aşağı ok"><path d="M6 2v19M1.5 16 6 21l4.5-5"/></svg>';
+const ARW=['',UP,UP+DN];
+const boxes=(o,arr,cls='')=>`<span class="bx ${cls}">${arr.map(k=>`<i class="t-${o[1]}">${ARW[k]}</i>`).join('')}</span>`;
+const subRow=(o,arr,off)=>`<div class="sub"><b>${o}</b>${boxes(o,arr,off?'off':'')}</div>`;
+const cfgRows=c=>`<div class="rows">${[...c].reverse().map(([o,e])=>subRow(o,fill(o,e))).join('')}</div>`;
+const nlBars=os=>`<div class="nl">${os.map(o=>`<div><b>${o}</b><span>${`<i class="t-${o[1]}"></i>`.repeat(nOf(o))}${'<i class="l"></i>'.repeat(lOf(o))}</span><em>${nOf(o)} + ${lOf(o)} = ${nl(o)}</em></div>`).join('')}</div>`;
+function whyFirst(a,b){ // a, b'den önce dolar
+  return nl(a)<nl(b)?`Önce <b>${a}</b> dolar, çünkü toplamı daha küçük: ${nl(a)} &lt; ${nl(b)}.`
+    :`Toplamlar eşit (${nl(a)}). Bu durumda katı küçük olan önce dolar: <b>${a}</b>.`;
+}
+
+/* ---------- ok diyagramı ---------- */
+let diagId=0;
+function diagram(on,cur){
+  const W=78,H=46,X=34,Y=30,id='a'+(++diagId);
+  const cx=o=>X+lOf(o)*W+W/2,cy=o=>Y+(nOf(o)-1)*H+H/2;
+  let h=`<svg class="diag" viewBox="0 0 ${X+4*W+4} ${Y+7*H+14}" role="img" aria-label="Orbitallerin dolma sırasını gösteren çapraz ok diyagramı"><defs><marker id="${id}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
+  TYPES.forEach((t,i)=>h+=`<text x="${X+i*W+W/2}" y="17" text-anchor="middle">${t} (l=${i})</text>`);
+  for(let n=1;n<8;n++)h+=`<text x="14" y="${Y+(n-1)*H+H/2+5}" text-anchor="middle">${n}</text>`;
+  for(let k=1;k<9;k++){
+    const g=ORDER.filter(o=>nl(o)===k),a=g[0],b=g[g.length-1];
+    h+=`<line class="${g.some(o=>on.includes(o))?'on':''}" x1="${cx(a)+W*.44}" y1="${cy(a)-H*.44}" x2="${cx(b)-W*.47}" y2="${cy(b)+H*.47}" marker-end="url(#${id})"/>`;
+  }
+  for(const o of ORDER)h+=`<g class="bt ${on.includes(o)?'on':''} ${o===cur?'cur':''}"><rect x="${cx(o)-24}" y="${cy(o)-15}" width="48" height="30" rx="9" fill="var(--${o[1]})"/><text x="${cx(o)}" y="${cy(o)+5.5}" text-anchor="middle" style="font-size:16px">${o}</text></g>`;
+  return h+'</svg>';
+}
+
+/* ---------- nokta bulutu: gerçek olasılık dağılımından örneklenir ---------- */
+const gamma=k=>{let s=0;for(let i=0;i<k;i++)s-=Math.log(1-Math.random());return s};
+function sample(l,f){ // yön |Y|², uzaklık r^(2l+2)·e^(−r) dağılımından
+  for(;;){
+    const z=2*Math.random()-1,a=2*Math.PI*Math.random(),q=Math.sqrt(1-z*z),x=q*Math.cos(a),y=q*Math.sin(a);
+    if(l&&f(x,y,z)**2<Math.random()*f.max)continue;
+    const r=gamma(2*l+3)/(2*l+3);
+    return[x*r,y*r,z*r,2*l*Math.log(r)-(2*l+3)*r+(l?Math.log(f(x,y,z)**2):0)];
+  }
+}
+for(const t of TYPES)for(const s of SHAPES[t]){let m=0;for(let i=0;i<4000;i++){const z=2*Math.random()-1,a=6.2832*Math.random(),q=Math.sqrt(1-z*z);m=Math.max(m,s[1](q*Math.cos(a),q*Math.sin(a),z)**2)}s[1].max=m*1.02}
+const points=(t,i,n)=>Array.from({length:Math.round(n/.78)},()=>sample(TYPES.indexOf(t),SHAPES[t][i][1])).sort((a,b)=>b[3]-a[3]).slice(0,n); // 4. değer: yoğunluğun logaritması
+function fit(c){
+  const w=c.clientWidth,h=c.clientHeight,r=Math.min(devicePixelRatio||1,2);
+  if(!w)return null;
+  if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}
+  const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
+  const col=getComputedStyle(c).color;g.fillStyle=g.strokeStyle=col;
+  return{g,w,h,col};
+}
+function draw3d(c,o){
+  const v=fit(c);if(!v)return;
+  const{g,w,h}=v,l=TYPES.indexOf(o.t),R=Math.min(w,h)/2/(1+1.45/Math.sqrt(2*l+3)),
+    ca=Math.cos(o.yaw),sa=Math.sin(o.yaw),cb=Math.cos(o.pitch),sb=Math.sin(o.pitch);
+  const P=([x,y,z])=>{const X=x*ca-y*sa,Y=x*sa+y*ca;return[w/2+X*R,h/2-(z*cb+Y*sb)*R,Y*cb-z*sb]};
+  const A=Math.min(w,h)/2/R*.93;
+  g.lineWidth=1.5;g.globalAlpha=.4;g.font='700 14px Rubik,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  for(const[n,d]of[['x',[A,0,0]],['y',[0,A,0]],['z',[0,0,A]]]){const a=P(d),b=P(d.map(q=>-q));g.beginPath();g.moveTo(b[0],b[1]);g.lineTo(a[0],a[1]);g.stroke();g.globalAlpha=.9;g.fillText(n,Math.min(w-8,a[0]+10),Math.max(9,a[1]));g.globalAlpha=.4}
+  const far=[[],[],[]];
+  for(const q of o.pts){const s=P(q);far[s[2]>.35?0:s[2]>-.35?1:2].push(s)}
+  far.forEach((a,i)=>{g.globalAlpha=[.32,.55,.85][i];const r=[1.3,1.7,2.2][i];g.beginPath();for(const[x,y]of a){g.moveTo(x+r,y);g.arc(x,y,r,0,7)}g.fill()});
+  g.globalAlpha=1;
+}
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+function turnable(c,o){ // parmakla çevir
+  let on=0,px,py;
+  c.onpointerdown=e=>{on=1;o.held=1;px=e.clientX;py=e.clientY;c.setPointerCapture(e.pointerId)};
+  c.onpointermove=e=>{if(!on)return;o.yaw+=(e.clientX-px)*.01;o.pitch=Math.max(-1.3,Math.min(1.3,o.pitch+(e.clientY-py)*.01));px=e.clientX;py=e.clientY;draw3d(c,o)};
+  c.onpointerup=c.onpointercancel=()=>on=0;
+}
+
+/* ---------- durum ---------- */
+const KEY='orbital-atolyesi';
+const S={shots:900,edge:false,t:'p',ori:0,room:'3p',cmp:['4s','3d'],step:6,z:8,quiz:null};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let view='bulut';
+
+/* ---------- 1. bulut ---------- */
+const MAXS=3000,shots=[];
+const flat=()=>{for(;;){const[x,,z]=sample(0,SHAPES.s[0][1]);if(Math.hypot(x,z)<2.3)return[x,z]}};
+const EDGE=Array.from({length:6000},flat).map(p=>Math.hypot(...p)).sort((a,b)=>a-b)[5400];
+let shotAnim=0,goal=0; // goal: süren animasyonun hedefi, üst üste basınca kaybolmasın
+function drawCloud(){
+  const v=fit($('cloud'));if(!v)return;
+  const{g,w,h}=v,R=Math.min(w,h)/2/2.35,cx=w/2,cy=h/2;
+  while(shots.length<S.shots)shots.push(flat());
+  shots.length=S.shots;
+  g.globalAlpha=.62;g.beginPath();
+  for(const[x,y]of shots){g.moveTo(cx+x*R+2,cy+y*R);g.arc(cx+x*R,cy+y*R,2,0,7)}g.fill();g.globalAlpha=1;
+  if(S.edge){g.lineWidth=3;g.setLineDash([9,7]);g.beginPath();g.arc(cx,cy,EDGE*R,0,7);g.stroke();g.setLineDash([])}
+  g.beginPath();g.arc(cx,cy,9,0,7);g.fillStyle=getComputedStyle(document.body).backgroundColor;g.fill();g.lineWidth=3;g.stroke();
+  const last=shots[shots.length-1];
+  if(last&&S.shots<60){g.fillStyle=v.col;g.beginPath();g.arc(cx+last[0]*R,cy+last[1]*R,7,0,7);g.fill()}
+  g.fillStyle=v.col;g.font='700 15px Rubik,system-ui,sans-serif';g.textAlign='left';g.lineWidth=2;
+  const lx=Math.min(cx+R*1.55,w-74),ly=20;
+  g.beginPath();g.moveTo(cx+9,cy-9);g.lineTo(lx-4,ly+6);g.stroke();g.fillText('çekirdek',lx,ly);
+}
+function cloudUi(){
+  const n=S.shots;$('shotN').textContent=n.toLocaleString('tr-TR');
+  $('shotSay').innerHTML=S.edge&&n>=100?'Kesik çizgi bulutun sınırı: noktaların yaklaşık %90’ı içeride. Orbital şekilleri böyle çizilir.'
+    :n===0?'Kamera hazır. Sence elektron nerede çıkacak?'
+    :n<20?'Yeri rastgele gibi. Bir sonraki fotoğrafta nerede çıkacağını tahmin edemezsin.'
+    :n<250?'Bir düzen belirmeye başladı. Çekirdeğe yakın yerlerde noktalar sıklaşıyor.'
+    :'Tek tek rastgele, ama hepsi birlikte bir bulut! Noktaların sık olduğu yerde elektron daha çok bulunur.';
+  $('shot1').disabled=$('shot100').disabled=n>=MAXS;$('shot0').disabled=!n;
+  $('edge').setAttribute('aria-pressed',S.edge);$('edge').disabled=n<100;
+  drawCloud();
+}
+function addShots(k){
+  cancelAnimationFrame(shotAnim);
+  const from=S.shots,end=goal=Math.min(MAXS,Math.max(goal,from)+k),t0=performance.now(),ms=still.matches||k===1?0:600;
+  const go=()=>{
+    const f=ms?Math.min(1,(performance.now()-t0)/ms):1;
+    S.shots=Math.round(from+(end-from)*f);cloudUi();
+    if(f<1)shotAnim=requestAnimationFrame(go);else save();
+  };go();
+}
+$('shot1').onclick=()=>addShots(1);
+$('shot100').onclick=()=>addShots(100);
+$('shot0').onclick=()=>{cancelAnimationFrame(shotAnim);S.shots=goal=0;S.edge=false;shots.length=0;cloudUi();save()};
+$('edge').onclick=()=>{S.edge=!S.edge;cloudUi();save()};
+$('mini').innerHTML=Array.from({length:420},flat).filter(p=>Math.hypot(...p)<2).map(([x,y])=>`<circle cx="${(100+x*36).toFixed(1)}" cy="${(75+y*36).toFixed(1)}" r="1.7" fill="currentColor" opacity=".55"/>`).join('')+'<circle cx="100" cy="75" r="7" fill="var(--s)" stroke="currentColor" stroke-width="2"/>';
+
+/* ---------- 2. şekil ---------- */
+const sh={t:'p',pts:[],yaw:.5,pitch:.18};
+$('shTypes').innerHTML=TYPES.map(t=>`<button data-t="${t}">${t}</button>`).join('');
+$('capRows').innerHTML=TYPES.map((t,i)=>`<div class="sub"><b style="width:1em">${t}</b>${boxes('0'+t,Array(ORB[i]).fill(2))}<span>${ORB[i]} × 2 = <b>${ORB[i]*2}</b> elektron</span></div>`).join('');
+function shapeUi(fresh=true){
+  const t=S.t;
+  $('shStage').style.background=`var(--${t})`;
+  for(const b of $('shTypes').children)b.setAttribute('aria-pressed',b.dataset.t===t);
+  $('shHead').textContent=T[t].h;$('shText').textContent=T[t].t;
+  $('shOri').innerHTML=t==='s'?'':SHAPES[t].map((s,i)=>`<button data-i="${i}" aria-pressed="${i===S.ori}">${s[0]}</button>`).join('');
+  if(fresh){sh.t=t;sh.pts=points(t,S.ori,2200);sh.held=0}
+  draw3d($('shape'),sh);
+}
+$('shTypes').onclick=e=>{const b=e.target.closest('button');if(b){S.t=b.dataset.t;S.ori=0;shapeUi();save()}};
+$('shOri').onclick=e=>{const b=e.target.closest('button');if(b){S.ori=+b.dataset.i;shapeUi();$('shOri').children[S.ori].focus();save()}};
+turnable($('shape'),sh);
+let spin=0;
+function spinLoop(){ // yavaşça döner; dokununca durur
+  cancelAnimationFrame(spin);
+  if(view!=='sekil'||still.matches)return;
+  const go=()=>{if(view!=='sekil')return;if(!sh.held){sh.yaw+=.006;draw3d($('shape'),sh)}spin=requestAnimationFrame(go)};go();
+}
+
+/* ---------- 3. isim ---------- */
+$('tower').innerHTML=[4,3,2,1].map(n=>`<div class="fl"><span>${n}. kat</span>${TYPES.slice(0,n).map((t,i)=>`<button class="t-${t}" data-o="${n}${t}" aria-label="${n}${t}">${n}${t}<span>${'<i></i>'.repeat(ORB[i])}</span></button>`).join('')}</div>`).join('');
+$('floorBars').innerHTML=[1,2,3,4].map(n=>`<div><span>${n}. kat</span><b style="width:${2*n*n/32*100}%">${2*n*n}</b></div>`).join('');
+function roomUi(){
+  const o=S.room;$('nmBig').textContent=o;
+  $('nmTxt').innerHTML=`<span><b>${o[0]}</b> · ${o[0]}. kat</span><span><b>${o[1]}</b> · şekli ${T[o[1]].h.slice(3)}</span><span>${orbs(o)} orbital, en çok ${capOf(o)} elektron</span>`;
+  for(const b of $('tower').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.o===o);
+}
+$('tower').onclick=e=>{const b=e.target.closest('button');if(b){S.room=b.dataset.o;roomUi();save()}};
+
+/* ---------- 4. sıra ---------- */
+$('ladder').innerHTML=ORDER.slice(0,11).reverse().map(o=>`<div><button class="t-${o[1]}" data-o="${o}" style="grid-column:${lOf(o)+1}">${o}</button></div>`).join('');
+function cmpUi(){
+  const[a,b]=[...S.cmp].sort(less);
+  $('cmp').innerHTML=nlBars([a,b]);$('cmpSay').innerHTML=whyFirst(a,b);
+  for(const x of $('ladder').querySelectorAll('button'))x.setAttribute('aria-pressed',S.cmp.includes(x.dataset.o));
+}
+$('ladder').onclick=e=>{const o=e.target.closest('button')?.dataset.o;if(o&&!S.cmp.includes(o)){S.cmp=[S.cmp[1],o];cmpUi();save()}};
+function stepUi(){
+  const k=S.step,done=ORDER.slice(0,k),cur=done[k-1];
+  $('diagBox').innerHTML=diagram(done,cur);
+  $('strip').innerHTML=ORDER.map((o,i)=>`<span class="${i<k?'t-'+o[1]:'off'}">${i<k?o:'?'}</span>`).join('');
+  $('stepSay').innerHTML=k===1?'İlk ok yalnız <b>1s</b> kutusundan geçer. Her şey buradan başlar.'
+    :k===ORDER.length?'Bitti! Bilinen bütün elementler bu sıraya sığar.'
+    :nl(cur)===nl(ORDER[k-2])?`Aynı okun üstünde devam: <b>${cur}</b>.`:`Ok bitti, bir sonraki okun başı: <b>${cur}</b>.`;
+  $('stepN').disabled=k>=ORDER.length;$('stepB').disabled=$('step0').disabled=k<=1;
+}
+const stepTo=k=>{S.step=k;stepUi();save()};
+$('stepN').onclick=()=>stepTo(S.step+1);$('stepB').onclick=()=>stepTo(S.step-1);$('step0').onclick=()=>stepTo(1);
+
+/* ---------- 5. diziliş ---------- */
+function elWhy(z){
+  if(z===24)return'Krom sürpriz yapar: 4s’ten bir elektron 3d’ye geçer. 3d’nin her kutusunda tam bir elektron olması atomu daha kararlı yapar.';
+  if(z===29)return'Bakır da sürpriz yapar: 4s’ten bir elektron 3d’ye geçer ve 3d tamamen dolar. Bu daha kararlıdır.';
+  if(z===25||z===30)return'4s yeniden iki elektrona tamamlandı. Kural kaldığı yerden devam ediyor.';
+  const[o,e]=config(z).at(-1),k=orbs(o),full=e===2*k?` ${o} tamamen doldu.`:'';
+  if(z===1)return'İlk elektron en düşük enerjiye, 1s’e yerleşir.';
+  if(e===1)return`Alttaki orbitaller doldu, sıra ${o} orbitaline geldi.`;
+  if(e<=k)return`Son elektron boş bir ${o} kutusuna tek başına yerleşti. Boş kutu varken çift yapılmaz.`;
+  return(k===1?'İkinci elektron aynı kutuya ters yönlü ok olarak girdi.':`Bütün ${o} kutularında birer elektron vardı, artık çiftler oluşuyor.`)+full;
+}
+function elUi(){
+  const z=S.z,c=config(z),m=Object.fromEntries(c);
+  $('elName').textContent=`${EL[z-1]}: ${z} elektron`;$('elCfg').innerHTML=cfgHtml(c);$('elSay').textContent=elWhy(z);
+  $('elRows').innerHTML=ORDER.slice(0,8).reverse().map(o=>subRow(o,fill(o,m[o]||0),!m[o])).join('');
+  $('elR').value=z;$('elR').setAttribute('aria-valuetext',`${EL[z-1]}, ${z} elektron`);$('elP').disabled=z>=36;$('elM').disabled=z<=1;
+}
+const elTo=z=>{S.z=z;elUi();save()};
+$('elP').onclick=()=>elTo(S.z+1);$('elM').onclick=()=>elTo(S.z-1);$('elR').oninput=e=>elTo(+e.target.value);
+$('rPauli').innerHTML=boxes('1s',[2]);$('rHund').innerHTML=boxes('2p',[1,1,1]);
+
+/* ---------- soru üreticileri: her biri {key,text,html?,kind,...,why,dia} döndürür ---------- */
+const mc=(key,text,ok,bad,why,dia='',x={})=>({key,text,kind:'mc',opts:shuffle([[ok,1],...bad.map(b=>[b,0])]),why,dia,...x});
+const chip=o=>`<span class="t-${o[1]}">${o}</span>`;
+const typeRow=t=>`<div class="cap">${`<div class="sub"><b style="width:1em">${t}</b>${boxes('0'+t,Array(ORB[TYPES.indexOf(t)]).fill(2))}</div>`}</div>`;
+const exists=o=>lOf(o)<nOf(o);
+const G=[
+  // bulut
+  [()=>mc('b1','Orbital ne demek?','Elektronun bulunma ihtimalinin yüksek olduğu bölge',['Elektronun üzerinde döndüğü ince çizgi','Çekirdeğin içindeki küçük boşluk','Elektronun dışındaki koruyucu kabuk'],'Orbital bir yol değil, bir bölgedir. Fotoğrafları üst üste koyunca çıkan bulutu düşün.'),
+   ()=>mc('b2','Bir elektronun 1000 fotoğrafını üst üste koyduk. Resimde 1000 nokta var. Kaç elektron var?','1',['1000','100','500'],'Noktaların hepsi aynı elektron! Her nokta, onun bir fotoğraftaki yeri.','',{g2:1}),
+   ()=>mc('b3','Bulutta noktaların sık olduğu yer ne anlatır?','Elektron orada daha çok bulunur',['Orada daha çok elektron vardır','Elektron orada durup dinlenir','Orada çekirdek vardır'],'Sık nokta, yüksek ihtimal demektir. Elektron o bölgede daha çok fotoğrafa yakalanmış.'),
+   ()=>mc('b4','Yörünge ile orbitalin farkı ne?','Yörünge belli bir yol, orbital bir bölgedir',['İkisi aynı şeyin iki adıdır','Orbital, yörüngeden daha hızlıdır','Yörünge atomda, orbital uzayda olur'],'Gezegenin yolu bellidir, hesaplanır. Elektronun ise yalnız nerede olabileceğini söyleyebiliriz.'),
+   ()=>mc('b5','Elektronun az sonra tam nerede olacağını bilebilir miyiz?','Hayır, ancak ihtimalini söyleyebiliriz',['Evet, dönüş yoluna bakarak bulabiliriz','Evet, çünkü hep aynı yerde durur','Hayır, çünkü elektronun yeri yoktur'],'Tek bir fotoğraf tahmin edilemez. Ama binlercesi bir araya gelince ihtimaller ortaya çıkar.')],
+  // şekil
+  [()=>{const t=pick(TYPES),i=t==='p'?rnd(2):t==='d'?pick([0,0,4]):t==='f'?pick([3,4]):0;return mc('s1'+t,'Bu bulut hangi tür orbital?',t,TYPES.filter(x=>x!==t),`Bu bir <b>${t}</b> orbitali. ${T[t].t}`,typeRow(t),{g2:1,pic:[t,i],fixed:1})},
+   ()=>{const i=rnd(4),t=TYPES[i];return mc('s2'+t,`Bir katta kaç tane <b>${t}</b> orbitali olur?`,String(ORB[i]),ORB.filter(x=>x!==ORB[i]).map(String),`s, p, d, f için kutu sayısı 1, 3, 5, 7. Yani ${t} için <b>${ORB[i]}</b>.`,typeRow(t),{g2:1,fixed:1})},
+   ()=>{const i=rnd(4),t=TYPES[i];return mc('s3'+t,`Bir kattaki <b>${t}</b> orbitallerine toplam en çok kaç elektron sığar?`,String(ORB[i]*2),ORB.filter(x=>x!==ORB[i]).map(x=>String(x*2)),`${ORB[i]} kutu var, her birine 2 elektron: ${ORB[i]} × 2 = <b>${ORB[i]*2}</b>.`,typeRow(t),{g2:1,fixed:1})},
+   ()=>mc('s4','Tek bir orbitale en çok kaç elektron sığar?','2',['1','6','8'],'Türü ne olsun, bir kutuya en çok 2 elektron girer: biri yukarı, biri aşağı ok.',boxes('1s',[2]),{g2:1,fixed:1})],
+  // isim
+  [()=>{const no=pick(['1p','2d','3f','1d','2f']);const yes=shuffle(['1s','2s','2p','3s','3p','3d','4d','4f']).slice(0,3);const n=nOf(no);return mc('i1'+no,'Hangisi <b>yoktur</b>?',no,yes,`${n}. katta ${n} tür var: ${TYPES.slice(0,n).join(', ')}. Bu yüzden <b>${no}</b> olmaz.`,floorDia(n),{g2:1})},
+   ()=>{const o=pick(['3p','4d','2s','4f','3d']);return mc('i2'+o,`<b>${o}</b> yazısındaki <b>${o[0]}</b> ne anlatır?`,'Kaçıncı kat (enerji düzeyi) olduğunu',['İçinde kaç elektron olduğunu','Kaç tane orbital olduğunu','Kaç yapraklı olduğunu'],`Baştaki sayı kattır: ${o}, ${o[0]}. katta. Harf ise şekli söyler.`)},
+   ()=>{const o=pick(['2p','3p','3d','4p']),e=2+rnd(capOf(o)-3);const bad=[...new Set([nOf(o),capOf(o),nOf(o)+e,orbs(o),e+1,e+2])].filter(x=>x!==e).slice(0,3).map(String);return mc('i3'+o+e,`<b>${o}<sup>${e}</sup></b> yazısına göre burada kaç elektron var?`,String(e),bad,`Üstteki küçük sayı elektron sayısıdır: <b>${e}</b>. Baştaki ${o[0]} ise katı gösterir.`,subRow(o,fill(o,e)),{g2:1})},
+   ()=>{const n=1+rnd(4);return mc('i4'+n,`${n}. kata en çok kaç elektron sığar?`,String(2*n*n),[1,2,3,4].filter(x=>x!==n).map(x=>String(2*x*x)),`${n}. kattaki türler: ${TYPES.slice(0,n).map((t,i)=>`${t} için ${ORB[i]*2}`).join(', ')}. ${n>1?'Toplamı':'Yani'} <b>${2*n*n}</b>.`,floorDia(n),{g2:1,fixed:1})},
+   ()=>{const n=1+rnd(4),nm=['yalnız s','s ve p','s, p ve d','s, p, d ve f'];return mc('i5'+n,`${n}. katta hangi türler var?`,nm[n-1],nm.filter((_,i)=>i!==n-1),`Kaçıncı kattaysan o kadar tür var. ${n}. katta ${n} tür: <b>${nm[n-1]}</b>.`,floorDia(n),{fixed:1})}],
+  // sıra
+  [nextQ,pairQ,sortQ],
+  // diziliş
+  [buildQ,buildQ,hundQ,cfgQ,whoQ]];
+function floorDia(n){return`<div class="rows">${TYPES.slice(0,n).map((t,i)=>subRow(n+t,Array(ORB[i]).fill(0))).join('')}</div>`}
+const early=(lo,hi)=>lo+Math.floor(Math.random()**1.5*(hi-lo+1)); // ilk orbitaller daha sık
+function nextQ(){
+  const a=early(3,15),shown=ORDER.slice(a-3,a),ok=ORDER[a],last=shown[2],bad=[];
+  const add=o=>{if(ORDER.includes(o)&&o!==ok&&!shown.includes(o)&&!bad.includes(o)&&bad.length<3)bad.push(o)};
+  add(last[0]+(TYPES[lOf(last)+1]||''));add(nOf(last)+1+'s');add(ORDER[a+1]);add(ORDER[a+2]);add(ORDER[a+3]);
+  const riv=[...bad].sort((x,y)=>rank(x)-rank(y))[0];
+  return mc('o1'+ok,'Elektronlar bu sırayla yerleşiyor. Soru işaretine ne gelir?',ok,bad,`Sıradaki <b>${ok}</b>. ${whyFirst(ok,riv)}`,nlBars([ok,riv])+diagram([...shown,ok],ok),{g2:1,html:`<div class="chain">${shown.map(chip).join('→')}→<span class="q">?</span></div>`});
+}
+function pairQ(){
+  const pairs=[['4s','3d'],['3p','4s'],['3d','4p'],['4p','5s'],['5s','4d'],['2p','3s'],['4d','5p'],['3s','3p'],['5p','6s'],['6s','4f']];
+  const[a,b]=pick(pairs);
+  return mc('o2'+a+b,'Hangisi <b>önce</b> dolar?',a,[b],whyFirst(a,b),nlBars([a,b])+diagram([a,b],a),{g2:1});
+}
+function sortQ(){
+  const lo=early(0,9),win=ORDER.slice(lo,lo+6);let it;
+  do it=shuffle(win).slice(0,4);while(it.every((o,i)=>!i||less(it[i-1],o)<0));
+  const sol=[...it].sort(less);
+  return{key:'o3'+sol.join(''),kind:'sort',text:'Enerjisi düşükten yükseğe sırala. Önce dolana önce dokun.',items:it,sol,why:'Her biri için n + l topla, küçükten büyüğe diz. Eşitlikte katı küçük olan önce gelir.',dia:nlBars(sol)+diagram(sol)};
+}
+function buildQ(){
+  const z=3+rnd(11),c=config(z),subs=ORDER.slice(0,Math.min(5,c.length+1));
+  return{key:'d1'+z,kind:'build',text:`<b>${EL[z-1]}</b> atomunun ${z} elektronunu yerleştir. Kutuya dokundukça ok eklenir.`,z,subs,why:`${EL[z-1]}: ${cfgHtml(c)}`,dia:cfgRows(c)};
+}
+function hundQ(){
+  const[z,o,e]=pick([[6,'2p',2],[7,'2p',3],[8,'2p',4],[14,'3p',2],[15,'3p',3],[16,'3p',4]]);
+  const bad={2:[[2,0,0],[1,0,0],[1,1,1]],3:[[2,1,0],[1,1,0],[2,2,0]],4:[[2,2,0],[1,1,1],[2,1,0]]}[e];
+  return mc('d2'+z,`${EL[z-1]} atomunun ${o} orbitallerinde ${e} elektron var. Doğru çizim hangisi?`,boxes(o,fill(o,e)),bad.map(b=>boxes(o,b)),`Aynı türden kutulara önce birer elektron koy.${e===4?' Üçü de birer elektron alınca dördüncü çift olur.':' Boş kutu varken çift yapma.'}`,subRow(o,fill(o,e)));
+}
+function cfgQ(){
+  const z=3+rnd(16),c=config(z),[o,e]=c.at(-1),nx=ORDER[c.length],pv=c.at(-2),hd=c.slice(0,-2);
+  const cand=[[...hd,pv,...(e>1?[[o,e-1]]:[]),[nx,1]],[...hd,[pv[0],pv[1]-1],e<capOf(o)?[o,e+1]:[o,e],...(e<capOf(o)?[]:[[nx,1]])],[...hd,pv,[o,e<capOf(o)?e+1:e-1]],[...hd,[pv[0],1],[o,e]]];
+  const okS=cfgHtml(c),bad=[...new Set(cand.map(cfgHtml))].filter(x=>x!==okS).slice(0,3);
+  return mc('d3'+z,`<b>${EL[z-1]}</b> atomunun ${z} elektronu var. Dizilişi hangisi?`,okS,bad,`Alttan başlayıp doldur, küçük sayıların toplamı ${z} olmalı: ${okS}`,cfgRows(c));
+}
+function whoQ(){
+  const z=5+rnd(14),c=config(z),bad=shuffle([z-2,z-1,z+1,z+2].filter(x=>x>1)).slice(0,3);
+  return mc('d4'+z,`Dizilişi <b>${cfgHtml(c)}</b> olan nötr atom hangisi?`,`${EL[z-1]} (${z})`,bad.map(x=>`${EL[x-1]} (${x})`),`Küçük sayıları topla: ${c.map(x=>x[1]).join(' + ')} = <b>${z}</b>. Nötr atomda bu, elementin numarasıdır.`,cfgRows(c));
+}
+
+/* ---------- soru turu ---------- */
+function makeQ(topic,used){
+  let q;for(let i=0;i<40;i++){q=pick(G[topic])();if(!used.includes(q.key))break}
+  if(q.fixed)q.opts.sort((a,b)=>isNaN(a[0])?TYPES.indexOf(a[0])-TYPES.indexOf(b[0])||a[0].length-b[0].length:a[0]-b[0]);
+  q.topic=topic;used.push(q.key);return q;
+}
+function newRound(mode){
+  const plan=mode<0?[0,1,2,3,4,1,2,3,4,4]:Array(5).fill(mode);
+  S.quiz={mode,plan,extra:0,i:0,log:[],used:[],q:null,ans:null,work:null};nextUp();
+}
+function nextUp(){const z=S.quiz;z.ans=null;z.q=z.i<z.plan.length?makeQ(z.plan[z.i],z.used):null;z.work=z.q?.kind==='sort'?[]:z.q?.kind==='build'?z.q.subs.map(o=>Array(orbs(o)).fill(0)):null;quizUi();save()}
+function grade(ok,given,tip=''){
+  const z=S.quiz;z.ans={ok,given,tip};z.log.push([z.q.topic,ok]);
+  if(!ok&&z.extra<3){z.extra++;z.plan.push(z.q.topic)} // takıldığın konu bir kez daha gelir
+  quizUi();save();$('fb')?.focus({preventScroll:true});$('fb')?.scrollIntoView({block:'nearest',behavior:still.matches?'auto':'smooth'});
+}
+function gradeBuild(){
+  const{q,work}=S.quiz,sum=work.flat().reduce((a,b)=>a+b,0),c=Object.fromEntries(config(q.z));
+  let tip='';
+  if(sum!==q.z)tip=`${q.z} elektron olmalıydı, sen ${sum} tane koydun.`;
+  else for(const[i,o]of q.subs.entries()){
+    const e=work[i].reduce((a,b)=>a+b,0);
+    if(e<(c[o]||0)){tip=`${o} dolmadan üsttekine geçmişsin. Önce alttakini doldur.`;break}
+    if(e>orbs(o)?work[i].includes(0):work[i].includes(2)&&orbs(o)>1){tip=`${o} kutularında boş yer varken çift yapmışsın. Önce birer birer.`;break}
+  }
+  grade(!tip,null,tip);
+}
+let qTurn=null;
+function quizUi(){
+  const z=S.quiz,q=z.q,a=z.ans;
+  $('pick').innerHTML=[[-1,'Karışık'],...TOPIC.map((t,i)=>[i,t[1]])].map(([i,n])=>`<button data-m="${i}" aria-pressed="${z.mode===i}">${n}</button>`).join('');
+  if(!q){$('qz').innerHTML=endHtml();return}
+  let h=`<div class="prog" role="img" aria-label="${z.plan.length} sorudan ${z.i+1}. soru">${z.plan.map((_,i)=>`<i class="${z.log[i]?(z.log[i][1]?'g':'b'):i===z.i?'now':''}"></i>`).join('')}</div>
+    <h2 tabindex="-1" id="qh" style="font-weight:700">${q.text}</h2>${q.pic?'<canvas id="qpic" class="turn" role="img" aria-label="Sorudaki orbital bulutu"></canvas><p class="note">Parmağınla çevirip her yönden bakabilirsin.</p>':''}${q.html||''}`;
+  if(q.kind==='mc')h+=`<div class="opts ${q.g2?'g2':''}">${q.opts.map(([t,ok],i)=>`<button data-a="${i}" ${a?'disabled':''} class="${a?(ok?'ok':i===a.given?'no':''):''}"><span>${t}</span>${a&&ok?'<small>Doğru</small>':a&&i===a.given?'<small>Senin cevabın</small>':''}</button>`).join('')}</div>`;
+  if(q.kind==='sort'){
+    const w=z.work;
+    h+=`<div class="slots">${q.items.map((_,i)=>w[i]?`<button class="t-${w[i][1]}" data-un="${w[i]}" aria-label="${i+1}. sırada ${w[i]}, geri al" ${a?'disabled':''}>${w[i]}</button>`:`<button class="e" disabled>${i+1}.</button>`).join('')}</div>`;
+    if(!a)h+=`<div class="slots">${q.items.map(o=>`<button class="t-${o[1]}" data-put="${o}" ${w.includes(o)?'disabled style="visibility:hidden"':''}>${o}</button>`).join('')}</div><p class="note">Geri almak için üstteki kutuya dokun.</p><div class="row"><button class="btn main" id="chk" ${w.length<4?'disabled':''}>Kontrol et</button></div>`;
+  }
+  if(q.kind==='build'){
+    const n=z.work.flat().reduce((x,y)=>x+y,0);
+    h+=`<div class="rows">${q.subs.map((o,i)=>`<div class="sub"><b>${o}</b><span class="bx">${z.work[i].map((k,j)=>`<button class="t-${o[1]}" data-b="${i},${j}" ${a?'disabled':''} aria-label="${o}, ${j+1}. kutu, ${k} elektron">${ARW[k]}</button>`).join('')}</span></div>`).reverse().join('')}</div>
+      <p><b>${n} / ${q.z}</b> elektron yerleşti. İki oklu kutuya dokunursan boşalır.</p>${a?'':`<div class="row"><button class="btn main" id="chk" ${n?'':'disabled'}>Kontrol et</button><button class="btn" id="clr" ${n?'':'disabled'}>Temizle</button></div>`}`;
+  }
+  if(a){
+    const again=!a.ok&&z.plan.length>z.i+1&&z.plan.at(-1)===q.topic;
+    h+=`<div class="fb ${a.ok?'g':'b'}" id="fb" tabindex="-1" role="status"><h3>${a.ok?pick(['Doğru!','Aynen öyle!','Tam isabet!']):'Olmadı, birlikte bakalım'}</h3>${a.tip?`<p>${a.tip}</p>`:''}<p>${q.why}</p>${a.ok?'':q.dia}
+      ${a.ok?'':`<p><a href="#${TOPIC[q.topic][0]}" style="color:inherit;font-weight:700">Bu konunun dersini aç</a>${again?'. Sona benzer bir soru ekledim.':''}</p>`}
+      <div class="row"><button class="btn main" id="go">${z.i+1<z.plan.length?'Sonraki soru':'Sonucu gör'}</button></div></div>`;
+  }
+  $('qz').innerHTML=h;
+  if(q.pic){
+    if(qTurn?.key!==q.key)qTurn={key:q.key,t:q.pic[0],pts:points(q.pic[0],q.pic[1],1800),yaw:.35,pitch:.2};
+    turnable($('qpic'),qTurn);draw3d($('qpic'),qTurn);
+  }
+}
+function endHtml(){
+  const z=S.quiz,n=z.log.length,ok=z.log.filter(x=>x[1]).length;
+  const by=TOPIC.map((t,i)=>{const l=z.log.filter(x=>x[0]===i);return[i,l.filter(x=>x[1]).length,l.length]}).filter(x=>x[2]);
+  const weak=by.filter(x=>x[1]<x[2]).sort((a,b)=>a[1]/a[2]-b[1]/b[2])[0];
+  return`<h1 tabindex="-1" id="qh">${n} soruda ${ok} doğru</h1><p>${!weak?'Hiç yanlış yok. Bu konuyu biliyorsun!':ok/n>=.7?`Çok iyi gidiyorsun. En çok <b>${TOPIC[weak[0]][1]}</b> bölümünde zorlandın.`:`Acele etme, <b>${TOPIC[weak[0]][1]}</b> dersine bir kez daha bakıp yeniden dene.`}</p>
+    <div class="res">${by.map(([i,k,m])=>`<div><b>${TOPIC[i][1]}</b><u><i style="width:${k/m*100}%"></i></u><span>${k} / ${m}</span></div>`).join('')}</div>
+    <div class="row"><button class="btn main" id="again">Yeni tur</button>${weak?`<a class="btn" href="#${TOPIC[weak[0]][0]}">${TOPIC[weak[0]][1]} dersini aç</a>`:''}</div>`;
+}
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b)newRound(+b.dataset.m)};
+$('qz').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const z=S.quiz,d=b.dataset;
+  const top=()=>{scrollTo(0,0);$('qh')?.focus({preventScroll:true})};
+  if(d.a!==undefined)grade(!!z.q.opts[d.a][1],+d.a);
+  else if(d.put){z.work.push(d.put);quizUi();save()}
+  else if(d.un){z.work=z.work.filter(x=>x!==d.un);quizUi();save()}
+  else if(d.b){const[i,j]=d.b.split(',');z.work[i][j]=(z.work[i][j]+1)%3;quizUi();$('qz').querySelector(`[data-b="${d.b}"]`).focus();save()}
+  else if(b.id==='clr'){z.work=z.work.map(r=>r.map(()=>0));quizUi();save()}
+  else if(b.id==='chk'){if(z.q.kind==='build')gradeBuild();else{const ok=z.work.every((o,i)=>o===z.q.sol[i]);const m=z.work.findIndex((o,i)=>o!==z.q.sol[i]);grade(ok,null,ok?'':`${m+1}. sıraya ${z.work[m]} koymuştun, orada <b>${z.q.sol[m]}</b> olmalı. Doğrusu: ${z.q.sol.join(', ')}.`)}}
+  else if(b.id==='go'){z.i++;nextUp();top()}
+  else if(b.id==='again'){newRound(z.mode);top()}
+};
+
+/* ---------- gezinme ve açılış ---------- */
+const UI={bulut:cloudUi,sekil:()=>{shapeUi(!sh.pts.length);spinLoop()},isim:roomUi,sira:()=>{cmpUi();stepUi()},dizilis:elUi,sorular:()=>S.quiz?quizUi():newRound(-1)};
+function show(first){
+  const h=location.hash.slice(1);view=UI[h]?h:'bulut';
+  for(const s of document.querySelectorAll('[data-v]'))s.hidden=s.dataset.v!==view;
+  for(const a of document.querySelectorAll('nav a'))a.hash==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  UI[view]();
+  if(first!==true){scrollTo(0,0);document.querySelector(`[data-v=${view}] h1`)?.focus({preventScroll:true})}
+}
+const redraw=()=>{if(view==='bulut')drawCloud();if(view==='sekil')draw3d($('shape'),sh);if(view==='sorular'&&$('qpic'))draw3d($('qpic'),qTurn)};
+function start(d){
+  let old=d&&d.t?d:null;
+  if(!old)try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(old&&typeof old==='object')for(const k in S)if(k in old)S[k]=old[k];
+  show(true);
+  addEventListener('hashchange',show);
+  const ro=new ResizeObserver(redraw);ro.observe(document.body);
+  const mo=new MutationObserver(()=>setTimeout(redraw,300));mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>setTimeout(redraw,300));
+  document.fonts?.ready.then(redraw);
+}
+if(self===top)navigator.serviceWorker?.register('sw.js').catch(()=>{}); // kendi adresinde açılınca internetsiz de çalışsın
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

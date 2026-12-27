@@ -1,7 +1,7 @@
 {
   "name": "Orbital atölyesi",
   "short_name": "Orbital",
-  "description": "Orbitalleri diyagramlarla öğren, sorularla pekiştir",
+  "description": "Orbitalleri sıfırdan öğren, oyunlarla pekiştir",
   "lang": "tr",
   "start_url": "/",
   "scope": "/",
